@@ -1,0 +1,56 @@
+{
+  "name": "samvidhan-mcp",
+  "version": "0.1.0",
+  "description": "Model Context Protocol server for Samvidhan — query the rigorously-sourced, non-partisan archive of Indian governance (constitution, amendments, bills, debates, questions, MPs, committees, ministries, and more) over its public API.",
+  "type": "module",
+  "license": "MIT",
+  "author": "ChainFrame",
+  "homepage": "https://github.com/ChainFrame/samvidhan-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ChainFrame/samvidhan-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ChainFrame/samvidhan-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "india",
+    "governance",
+    "parliament",
+    "lok-sabha",
+    "constitution",
+    "samvidhan",
+    "open-data"
+  ],
+  "bin": {
+    "samvidhan-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "start:http": "node dist/http.js",
+    "dev": "tsx src/index.ts",
+    "dev:http": "tsx src/http.ts",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}

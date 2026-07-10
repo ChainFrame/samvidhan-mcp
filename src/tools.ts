@@ -1,0 +1,233 @@
+// One MCP tool per Samvidhan surface. Transport-agnostic: registerTools(server) is called by
+// both the stdio and HTTP entrypoints. Every tool is a thin GET over the public /api/v1 contract.
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { z } from 'zod';
+import { apiGet, type Query } from './client.js';
+
+const asText = (v: unknown) => ({ content: [{ type: 'text' as const, text: JSON.stringify(v, null, 2) }] });
+
+// Shared pagination inputs.
+const limit = z.number().int().min(1).max(500).optional().describe('Max rows (1–500, default 100)');
+const offset = z.number().int().min(0).optional().describe('Rows to skip (pagination)');
+
+export function registerTools(server: McpServer): void {
+  const tool = (
+    name: string,
+    description: string,
+    inputSchema: z.ZodRawShape,
+    run: (args: Record<string, unknown>) => Promise<unknown>,
+  ) =>
+    server.registerTool(name, { description, inputSchema }, async (args: Record<string, unknown>) => {
+      try {
+        return asText(await run(args));
+      } catch (e) {
+        return {
+          content: [{ type: 'text' as const, text: e instanceof Error ? e.message : String(e) }],
+          isError: true,
+        };
+      }
+    });
+
+  // ── Constitution ──────────────────────────────────────────────
+  tool('samvidhan_articles_list', 'List every article of the Constitution of India (ref, number, title).', {}, () =>
+    apiGet('/articles'),
+  );
+  tool(
+    'samvidhan_article_get',
+    'Get one constitutional article with its full version history and the amendment behind each change.',
+    { ref: z.string().describe('Article ref, e.g. "art_21" or "art_368"') },
+    (a) => apiGet(`/articles/${encodeURIComponent(String(a.ref))}`),
+  );
+
+  // ── Amendments ────────────────────────────────────────────────
+  tool(
+    'samvidhan_amendments_list',
+    'List all constitutional amendments (act number, short title, in-force date, PM in power).',
+    {},
+    () => apiGet('/amendments'),
+  );
+  tool(
+    'samvidhan_amendment_get',
+    'Get one amendment: government, originating bill + stages, division vote, and the articles it changed.',
+    { actNumber: z.number().int().describe('Amendment act number, e.g. 42') },
+    (a) => apiGet(`/amendments/${a.actNumber}`),
+  );
+
+  // ── Acts ──────────────────────────────────────────────────────
+  tool(
+    'samvidhan_acts_list',
+    'List recent central Acts (India Code): title, act number, year, commencement date, source URL.',
+    {},
+    () => apiGet('/acts'),
+  );
+
+  // ── Bills ─────────────────────────────────────────────────────
+  tool(
+    'samvidhan_bills_list',
+    'List bills, newest first (paginated). Optional status filter. Returns rows + total + status facet counts.',
+    { status: z.string().optional().describe('Filter by status, e.g. "Passed", "Pending"'), limit, offset },
+    (a) => apiGet('/bills', a as Query),
+  );
+  tool(
+    'samvidhan_bill_get',
+    'Get one bill: fields, dated stage timeline, mover, government, resulting amendment/act, recorded division.',
+    { id: z.number().int().describe('Bill id') },
+    (a) => apiGet(`/bills/${a.id}`),
+  );
+
+  // ── Sessions ──────────────────────────────────────────────────
+  tool(
+    'samvidhan_sessions_list',
+    'List Lok Sabha + Rajya Sabha sessions, newest first, with sitting-day counts.',
+    {},
+    () => apiGet('/sessions'),
+  );
+
+  // ── Debates ───────────────────────────────────────────────────
+  tool(
+    'samvidhan_debates_list',
+    'List 18th-Lok-Sabha debates (paginated). Filter by type, session, or speaker (person id). Returns rows + total + type facets.',
+    {
+      type: z.string().optional().describe('Debate type'),
+      session: z.string().optional().describe('Session label/number'),
+      person: z.number().int().optional().describe('Speaker person id'),
+      limit,
+      offset,
+    },
+    (a) => apiGet('/debates', a as Query),
+  );
+
+  // ── Questions ─────────────────────────────────────────────────
+  tool(
+    'samvidhan_questions_list',
+    'List 18th-Lok-Sabha parliamentary questions (paginated). Filter by type, ministry id, or asker (person id). Returns rows + total + type facets.',
+    {
+      type: z.string().optional().describe('Question type, e.g. "Starred"'),
+      ministry: z.number().int().optional().describe('Ministry id the question was put to'),
+      person: z.number().int().optional().describe('Asker person id'),
+      limit,
+      offset,
+    },
+    (a) => apiGet('/questions', a as Query),
+  );
+
+  // ── Committees ────────────────────────────────────────────────
+  tool('samvidhan_committees_list', 'List parliamentary committees with tabled-report counts.', {}, () =>
+    apiGet('/committees'),
+  );
+  tool(
+    'samvidhan_committee_get',
+    'Get one committee and its tabled reports (title, number, chamber, date, official PDF URL).',
+    { id: z.number().int().describe('Committee id') },
+    (a) => apiGet(`/committees/${a.id}`),
+  );
+
+  // ── Press ─────────────────────────────────────────────────────
+  tool(
+    'samvidhan_press_list',
+    'List recent PIB press releases (title, ministry, date, summary, URL).',
+    {},
+    () => apiGet('/press'),
+  );
+
+  // ── Governments ───────────────────────────────────────────────
+  tool('samvidhan_governments_list', 'List PM tenures (governments) with amendment counts.', {}, () =>
+    apiGet('/governments'),
+  );
+  tool(
+    'samvidhan_government_get',
+    'Get one government (PM, party, tenure) and the amendments it passed.',
+    { id: z.number().int().describe('Government id') },
+    (a) => apiGet(`/governments/${a.id}`),
+  );
+
+  // ── People ────────────────────────────────────────────────────
+  tool(
+    'samvidhan_people_list',
+    'List people (MPs, bill movers, PMs), paginated. Filter by name (q) or house.',
+    {
+      q: z.string().optional().describe('Name search'),
+      house: z.string().optional().describe('lok_sabha | rajya_sabha'),
+      limit,
+      offset,
+    },
+    (a) => apiGet('/people', a as Query),
+  );
+  tool(
+    'samvidhan_person_get',
+    'Get a full MP profile: terms, portfolios, amendments moved, governments led, question/debate activity, and a distributional scorecard (median/percentile — volume, not a verdict).',
+    { id: z.number().int().describe('Person id') },
+    (a) => apiGet(`/people/${a.id}`),
+  );
+
+  // ── Constituencies (Find your MP) ─────────────────────────────
+  tool(
+    'samvidhan_constituencies_list',
+    'List all ~540 sitting-MP Lok Sabha constituencies: seat, current MP, party, state, slug ("Find your MP").',
+    {},
+    () => apiGet('/constituencies'),
+  );
+  tool(
+    'samvidhan_constituency_get',
+    "Get one constituency: its sitting MP, party, state, and that MP's 18th-LS question & debate counts.",
+    { slug: z.string().describe('Constituency slug, e.g. "varanasi"') },
+    (a) => apiGet(`/constituencies/${encodeURIComponent(String(a.slug))}`),
+  );
+
+  // ── Ministries ────────────────────────────────────────────────
+  tool('samvidhan_ministries_list', 'List ministries with papers-laid counts.', {}, () => apiGet('/ministries'));
+  tool(
+    'samvidhan_ministry_get',
+    'Get one ministry: current minister(s), papers laid, and count of questions put to it.',
+    { id: z.number().int().describe('Ministry id') },
+    (a) => apiGet(`/ministries/${a.id}`),
+  );
+
+  // ── Elections ─────────────────────────────────────────────────
+  tool(
+    'samvidhan_elections_get',
+    'Get a general-election party-wise seat result (defaults to 2024 Lok Sabha).',
+    {
+      year: z.number().int().optional().describe('Election year, default 2024'),
+      house: z.string().optional().describe('House, default "Lok Sabha"'),
+    },
+    (a) => apiGet('/elections', a as Query),
+  );
+
+  // ── Analysis ──────────────────────────────────────────────────
+  tool(
+    'samvidhan_trends_get',
+    'Amendment trends: amendments per decade, per lead party, most-amended articles, per government.',
+    {},
+    () => apiGet('/trends'),
+  );
+  tool(
+    'samvidhan_scrutiny_get',
+    'Legislative-scrutiny metrics: committee-referral rate, passage speed, recorded-vote coverage (with honest gaps).',
+    {},
+    () => apiGet('/scrutiny'),
+  );
+  tool(
+    'samvidhan_activity_get',
+    'Parliamentary activity: most-active members, party participation, debate-type mix (descriptive volume, not a verdict).',
+    {},
+    () => apiGet('/activity'),
+  );
+  tool(
+    'samvidhan_insights_get',
+    'Insights bundle: headline figures, ministry scrutiny, and session-over-session activity.',
+    {},
+    () => apiGet('/insights'),
+  );
+  tool('samvidhan_changelog_get', 'Data-build changelog: the latest run of each ingestion step.', {}, () =>
+    apiGet('/changelog'),
+  );
+
+  // ── Search ────────────────────────────────────────────────────
+  tool(
+    'samvidhan_search',
+    'Search the whole archive: articles, amendments, people, governments, bills, and full-text over questions, debates, committee reports, and press.',
+    { q: z.string().min(2).describe('Search query (min 2 characters)') },
+    (a) => apiGet('/search', { q: String(a.q) }),
+  );
+}
