@@ -226,7 +226,7 @@ export function registerTools(server: McpServer): void {
   // ── Trust surfaces ────────────────────────────────────────────
   tool(
     'samvidhan_coverage_get',
-    'The state of the record: archived amendments vs the 106 enacted, reconstructed articles vs the live-article universe (live counts, summed — never a static file), typed operation gaps with their verbatim reasons, and the gap-census run date. Hatched/unreconstructed means "not yet done by this archive", never "never amended".',
+    'The state of the record: archived amendments vs the 106 enacted, reconstructed articles vs the live-article universe (live counts, summed — never a static file), per-dataset date spans with row counts (data.spans — a bar shows the span of dates present, never completeness), typed operation gaps with their verbatim reasons, and the gap-census run date. Hatched/unreconstructed means "not yet done by this archive", never "never amended".',
     {},
     () => apiGet('/coverage'),
   );
