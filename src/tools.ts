@@ -230,6 +230,12 @@ export function registerTools(server: McpServer): void {
     {},
     () => apiGet('/coverage'),
   );
+  tool(
+    'samvidhan_gaps_get',
+    'The Gap Ledger: every recorded gap in the archive, grouped by kind/entity with all reasons verbatim. Null kind = the unclassified-legacy bucket (never excluded). Most gaps are backlog (records exist, not yet archived); some are permanent (no primary exists in the government record, e.g. the 101st Amendment has no published English text).',
+    {},
+    () => apiGet('/gaps'),
+  );
 
   // ── Search ────────────────────────────────────────────────────
   tool(
