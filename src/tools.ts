@@ -237,6 +237,14 @@ export function registerTools(server: McpServer): void {
     () => apiGet('/gaps'),
   );
 
+  // ── Learn ─────────────────────────────────────────────────────
+  tool(
+    'samvidhan_glossary_get',
+    'The living glossary: the working vocabulary of Parliament and the Constitution — each term with a cited plain-language definition, a LIVE count from the archive, its coverage window (e.g. questions = 18th Lok Sabha only), and a drill URL into the real rows. Zero-row concepts carry a zeroNote in words, never a bare 0.',
+    {},
+    () => apiGet('/glossary'),
+  );
+
   // ── Search ────────────────────────────────────────────────────
   tool(
     'samvidhan_search',
