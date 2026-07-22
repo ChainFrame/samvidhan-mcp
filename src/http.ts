@@ -39,7 +39,7 @@ const httpServer = createServer(async (req: IncomingMessage, res: ServerResponse
     return;
   }
   // Stateless: a new server + transport per request. No session persistence, so this scales flat.
-  const server = new McpServer({ name: 'samvidhan', version: '0.1.0' });
+  const server = new McpServer({ name: 'samvidhan', version: '0.2.0' });
   registerTools(server);
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
   res.on('close', () => {
