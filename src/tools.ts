@@ -223,6 +223,14 @@ export function registerTools(server: McpServer): void {
     apiGet('/changelog'),
   );
 
+  // ── Trust surfaces ────────────────────────────────────────────
+  tool(
+    'samvidhan_coverage_get',
+    'The state of the record: archived amendments vs the 106 enacted, reconstructed articles vs the live-article universe (live counts, summed — never a static file), typed operation gaps with their verbatim reasons, and the gap-census run date. Hatched/unreconstructed means "not yet done by this archive", never "never amended".',
+    {},
+    () => apiGet('/coverage'),
+  );
+
   // ── Search ────────────────────────────────────────────────────
   tool(
     'samvidhan_search',
