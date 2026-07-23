@@ -130,6 +130,18 @@ export function registerTools(server: McpServer): void {
     () => apiGet('/press'),
   );
 
+  // ── Bulletins ─────────────────────────────────────────────────
+  tool(
+    'samvidhan_bulletins_list',
+    'Lok Sabha Bulletin Part II items — the House’s daily notice of its business. Paginated item list (date, ref no, subject, section, official URL) with an optional exact-section filter, plus the full per-section mix and the between-sittings split (items issued on announced sitting dates vs between them). Coverage begins 2025-11-03 and is cursor-fed — recent, never near-live, never backfilled; section names are verbatim filing labels; an issuance date carries no claim about chamber activity that day.',
+    {
+      section: z.string().optional().describe('Exact section name (verbatim filing label)'),
+      limit,
+      offset,
+    },
+    (a) => apiGet('/bulletins', a as Query),
+  );
+
   // ── Governments ───────────────────────────────────────────────
   tool('samvidhan_governments_list', 'List PM tenures (governments) with amendment counts.', {}, () =>
     apiGet('/governments'),
