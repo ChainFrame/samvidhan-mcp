@@ -130,6 +130,14 @@ export function registerTools(server: McpServer): void {
     () => apiGet('/press'),
   );
 
+  // ── Session-live status ───────────────────────────────────────
+  tool(
+    'samvidhan_parliament_status',
+    'Is the House sitting? Per-house tri-state (sitting announced today / session underway / in recess) from the ANNOUNCED calendar \u2014 schedule, not record: an announced sitting is not a confirmed one, the calendar is known only through the ingested horizon, and the week strip\u2019s record overlay exists only inside the bulletin feed window. Includes the state-driven session recap (running session or last completed, coverage-gated) and run_log stamps.',
+    {},
+    () => apiGet('/parliament'),
+  );
+
   // ── Bulletins ─────────────────────────────────────────────────
   tool(
     'samvidhan_bulletins_list',
