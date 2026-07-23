@@ -203,6 +203,14 @@ export function registerTools(server: McpServer): void {
     () => apiGet('/states'),
   );
 
+  // ── Language (the Constitution as text) ───────────────────────
+  tool(
+    'samvidhan_language_get',
+    'Drafting-device counts over the reconstructed Constitution text (a biased subset \u2014 every count is a minimum): provisos, Explanations, notwithstanding/subject-to, shall/may token frequencies, and every "by law" occurrence with its quoted span. Returns the registry-versioned published rules (with their recorded hand-validation) alongside per-article counts \u2014 textual classification only, never legal effect.',
+    {},
+    () => apiGet('/language'),
+  );
+
   // ── Elections ─────────────────────────────────────────────────
   tool(
     'samvidhan_elections_get',
