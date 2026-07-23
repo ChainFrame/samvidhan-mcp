@@ -1,6 +1,6 @@
 {
   "name": "samvidhan-mcp",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Model Context Protocol server for Samvidhan \u2014 query the rigorously-sourced, non-partisan archive of Indian governance (constitution, amendments, bills, debates, questions, MPs, committees, ministries, and more) over its public API.",
   "type": "module",
   "license": "MIT",

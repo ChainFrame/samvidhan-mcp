@@ -145,6 +145,13 @@ export function registerTools(server: McpServer): void {
     () => apiGet('/sources'),
   );
 
+  tool(
+    'samvidhan_record_book',
+    'The Record Book: mechanical superlatives over the archive \u2014 busiest day per stream (four cards, never merged; the question stream\u2019s daily cap makes 108 days share its record), longest recorded recess per house, session extremes under two printed rules, the multi-site amendment instruction, the most-edited article (two rules), the 395-numbers structure facts, and the oldest committee still filing. Every card carries its printed rule, window, and caveat in the registry; the daily card is day_of_year mod cardCount \u2014 a published rotation, never hand-picked. No negative per-person or per-party superlatives exist, by construction.',
+    {},
+    () => apiGet('/records'),
+  );
+
   // ── Bulletins ─────────────────────────────────────────────────
   tool(
     'samvidhan_bulletins_list',
