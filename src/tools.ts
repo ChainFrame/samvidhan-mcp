@@ -138,6 +138,13 @@ export function registerTools(server: McpServer): void {
     () => apiGet('/parliament'),
   );
 
+  tool(
+    'samvidhan_sources',
+    'The evidence tiers: every source the archive rests on (kind, fetch date, sha256, facts-backed count from provenance) plus the 33 archived amendment Acts\u2019 capture tiers (the pipeline\u2019s parse_status, verbatim: text-layer / ocr-layer / scanned / no-english-primary) with per-amendment field-gap counts. A tier describes the SOURCE DOCUMENT \u2014 how its text was captured \u2014 never the trustworthiness of derived data; the gap counts record what the pipeline refused to assert rather than guess. A null sha256 is "source pending verification", a recorded state.',
+    {},
+    () => apiGet('/sources'),
+  );
+
   // ── Bulletins ─────────────────────────────────────────────────
   tool(
     'samvidhan_bulletins_list',
