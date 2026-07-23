@@ -195,6 +195,14 @@ export function registerTools(server: McpServer): void {
     (a) => apiGet(`/ministries/${a.id}`),
   );
 
+  // ── States (geography of the sitting House) ───────────────────
+  tool(
+    'samvidhan_states_get',
+    'The geography of the sitting 18th Lok Sabha: per-state delegations (sitting seats, question credits, per-seat rate, per-member median, party composition — alphabetical, never ranked), the Council of Ministers by each minister\u2019s latest seat state (bare counts, no population baseline; no-roster-term ministers stated as a gap), and each party\u2019s state footprint (states spanned over sitting terms; describes the House today, not election day).',
+    {},
+    () => apiGet('/states'),
+  );
+
   // ── Elections ─────────────────────────────────────────────────
   tool(
     'samvidhan_elections_get',
