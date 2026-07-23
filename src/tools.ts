@@ -252,4 +252,29 @@ export function registerTools(server: McpServer): void {
     { q: z.string().min(2).describe('Search query (min 2 characters)') },
     (a) => apiGet('/search', { q: String(a.q) }),
   );
+
+  // ── News ──────────────────────────────────────────────────────
+  tool(
+    'samvidhan_news_list',
+    'List external news matched to Samvidhan entities — link-back only (headline, source, date, url, feed snippet, and the publisher cover image URL; never full text, and images are referenced from the publisher CDN, never hosted). Filter by entity (e.g. "person:123", "bill:45", "debate:12"), source outlet, date range, or a full-text query. Returns rows + total + source facets; each row carries imageUrl (string or null).',
+    {
+      q: z.string().optional().describe('Full-text query over headline + snippet'),
+      entity: z.string().optional().describe('Scope to one entity, e.g. "person:123" or "bill:45"'),
+      source: z.string().optional().describe('Outlet name, e.g. "The Hindu"'),
+      from: z.string().optional().describe('Earliest publish date, YYYY-MM-DD'),
+      to: z.string().optional().describe('Latest publish date, YYYY-MM-DD'),
+      limit,
+      offset,
+    },
+    (a) => {
+      const query = { ...(a as Query) };
+      // The API takes entityType + entityRef; the tool takes one ergonomic "type:key" entity.
+      if (typeof query.entity === 'string') {
+        query.entityType = query.entity.split(':')[0];
+        query.entityRef = query.entity;
+        delete query.entity;
+      }
+      return apiGet('/news', query);
+    },
+  );
 }

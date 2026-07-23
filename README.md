@@ -61,6 +61,7 @@ All tools are read-only. Detail tools return a 404 error for unknown ids (an hon
 **People & seats** — `samvidhan_people_list`, `samvidhan_person_get`, `samvidhan_governments_list`, `samvidhan_government_get`, `samvidhan_constituencies_list`, `samvidhan_constituency_get`, `samvidhan_ministries_list`, `samvidhan_ministry_get`, `samvidhan_elections_get`
 **Analysis** — `samvidhan_trends_get`, `samvidhan_scrutiny_get`, `samvidhan_activity_get`, `samvidhan_insights_get`, `samvidhan_changelog_get`
 **Search** — `samvidhan_search`
+**News** — `samvidhan_news_list` — external news matched to entities (link-back only; filter by entity/source/date/query)
 
 ## Data & licence
 
