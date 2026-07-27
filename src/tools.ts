@@ -152,6 +152,13 @@ export function registerTools(server: McpServer): void {
     () => apiGet('/records'),
   );
 
+  tool(
+    'samvidhan_methodology',
+    'The methodology registry: for every registered figure on the site \u2014 how it is computed, what population it is counted over, what it deliberately excludes, its honesty caveats, and a repo permalink to the query itself. The same registry renders the site\u2019s per-figure footnotes and its /methodology page, so a footnote and the page cannot disagree, and a build-time drift test fails if a named query stops being exported or a source path moves. Also returns the reconciliation match rates quoted verbatim from each ingest job\u2019s run_log note with its run date \u2014 never recomputed, and a job with no successful run is reported as a gap rather than a stale number.',
+    {},
+    () => apiGet('/methodology'),
+  );
+
   // ── Bulletins ─────────────────────────────────────────────────
   tool(
     'samvidhan_bulletins_list',
