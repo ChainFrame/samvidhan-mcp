@@ -172,6 +172,13 @@ export function registerTools(server: McpServer): void {
     (a) => apiGet(`/stat/${encodeURIComponent(String(a.id))}`, { as_of: a.as_of as string | undefined }),
   );
 
+  tool(
+    'samvidhan_article_versions',
+    'Per-version citations for one reconstructed article: every text version with its span, a SHA-256 of the exact version text (so a quotation can be verified against it), and a ready citation string. Each citation carries its own coverage disclaimer INSIDE the string, because a citation that travels without its scope will be read as authoritative \u2014 an open validTo means no ARCHIVED amendment ended that version, never that the text is still in force, since an unarchived amendment could have changed it (33 of 106 amendments are archived). Judicial status reads \u201cnot yet assessed in this archive\u201d: the schema default is not a finding about litigation history. The citation format is Samvidhan\u2019s own published convention, not an official standard. 404 for an article this archive has not reconstructed.',
+    { ref: z.string().describe('Article ref, e.g. "art_15"') },
+    (a) => apiGet(`/articles/${encodeURIComponent(String(a.ref))}/versions`),
+  );
+
   // ── Bulletins ─────────────────────────────────────────────────
   tool(
     'samvidhan_bulletins_list',
