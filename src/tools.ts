@@ -159,6 +159,19 @@ export function registerTools(server: McpServer): void {
     () => apiGet('/methodology'),
   );
 
+  tool(
+    'samvidhan_stat',
+    'A citable figure by its registry id: the value recomputed live, the full methodology (how it is computed, what it is counted over, what it excludes, its caveats, a repo permalink), the data vintage, and the snapshot history. Pass as_of=YYYY-MM-DD to REPLAY the figure as it stood at or before that date \u2014 a replayed value carries its own computedAt and is never today\u2019s figure re-labelled. An as_of before the first snapshot returns replayed: null, because history is not backfillable and an uncaptured figure cannot be reconstructed. Stat ids are additive-only: an id that has ever resolved keeps resolving to the same figure, so a citation stays valid. Returns 404 for an id that was never published.',
+    {
+      id: z.string().describe('Registry stat id, e.g. "article-reconstruction-coverage"'),
+      as_of: z
+        .string()
+        .optional()
+        .describe('YYYY-MM-DD — replay the figure as of this date, from snapshots'),
+    },
+    (a) => apiGet(`/stat/${encodeURIComponent(String(a.id))}`, { as_of: a.as_of as string | undefined }),
+  );
+
   // ── Bulletins ─────────────────────────────────────────────────
   tool(
     'samvidhan_bulletins_list',
