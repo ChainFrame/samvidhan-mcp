@@ -179,6 +179,13 @@ export function registerTools(server: McpServer): void {
     (a) => apiGet(`/articles/${encodeURIComponent(String(a.ref))}/versions`),
   );
 
+  tool(
+    'samvidhan_operation_ledger',
+    'The clause-granular constitutional edit history: one row per operation recorded in the archived amendment Acts, joined to its target provision, instrument, and source, with full before/after texts (not diffs). The NATURAL KEY is (opId, site) \u2014 never opId alone: duplicate opIds are real, distinct edit sites within one instruction, and deduplicating on opId deletes real omissions. The response carries its own conservation identity, checkable from the rows: text-bearing operations + text-null operations (each paired with its typed gap reason) + struck rows = every operation the source Acts log. A struck row is an edit the Act announces in its arrangement of sections but its enacted section does not make \u2014 recorded, deliberately not loaded as an operation. Doubly partial: 33 of 106 amendments are archived and ops_complete is false on all of them, so this is a floor on recorded change, never a complete edit history.',
+    {},
+    () => apiGet('/operations'),
+  );
+
   // ── Bulletins ─────────────────────────────────────────────────
   tool(
     'samvidhan_bulletins_list',
