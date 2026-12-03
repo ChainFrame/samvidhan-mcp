@@ -42,13 +42,13 @@ export function registerTools(server: McpServer): void {
   // ── Amendments ────────────────────────────────────────────────
   tool(
     'samvidhan_amendments_list',
-    'List all constitutional amendments (act number, short title, in-force date, PM in power).',
+    'List all constitutional amendments (act number, short title, in-force date, PM in power). A field is a primary-source value or null. A null is a marked gap, never a guess. pm and president are Wikipedia values that stay until the government pages are read: they are not primary. movedBy, billNumber, assentDate, lokSabhaDate and rajyaSabhaDate come from the enacted Act (legislative.gov.in) or the Sansad bill register. party, movedByOffice and every vote tally are null for all amendments: no primary source that the archive holds states them. Use samvidhan_amendment_get for the source of each value.',
     {},
     () => apiGet('/amendments'),
   );
   tool(
     'samvidhan_amendment_get',
-    'Get one amendment: government, originating bill + stages, division vote, and the articles it changed.',
+    'Get one amendment: government, originating bill + stages, recorded division (null when no primary source states a tally), and the articles it changed. A value is public only when a primary source states it: the enacted Act (legislative.gov.in) or the Sansad bill register. citations names the source of each value as [{ field, kind, url, title, evidence }]: field is null for the Act itself, kind is amendment_act_pdf or sansad-bills for a primary source, and evidence is the printed text that states the value. kind wikipedia (on pm and president only) is not a primary source and stays until the government pages are read. A null value is a gap.',
     { actNumber: z.number().int().describe('Amendment act number, e.g. 42') },
     (a) => apiGet(`/amendments/${a.actNumber}`),
   );
@@ -75,7 +75,7 @@ export function registerTools(server: McpServer): void {
   );
   tool(
     'samvidhan_bill_get',
-    'Get one bill: the Sansad register fields (house, billNumber, billYear, billType, billCategory, ministry, introducedBy, actNo, actYear, registerStatuses), sourceUrl, record ("sansad-register" or "amendment-record"), gaps (each field the register does not give, with the reason), dated stage timeline, mover, government, resulting amendment/act, recorded division. A null field is a gap, not a value. actNo and actYear are the register\'s values; resultingAct is set only when the India Code Act agrees on number, year and title. bill.prsUrl is always null. A bill id that the register does not list returns { listed: false, id } and no other field.',
+    'Get one bill: the Sansad register fields (house, billNumber, billYear, billType, billCategory, ministry, introducedBy, actNo, actYear, registerStatuses), sourceUrl, record ("sansad-register" or "amendment-record"), gaps (each field the register does not give, with the reason), dated stage timeline, mover, government, resulting amendment/act, recorded division. A null field is a gap, not a value. actNo and actYear are the register\'s values; resultingAct is set only when the India Code Act agrees on number, year and title. bill.prsUrl is always null. A bill id that the register does not list returns { listed: false, id } and no other field. For a constitution-amendment bill, billNumber is the number that the enacted Act prints, or null.',
     { id: z.number().int().describe('Bill id') },
     (a) => apiGet(`/bills/${a.id}`),
   );
@@ -145,7 +145,7 @@ export function registerTools(server: McpServer): void {
 
   tool(
     'samvidhan_sources',
-    'The evidence tiers: every source the archive rests on (kind, fetch date, sha256, facts-backed count from provenance) plus the 33 archived amendment Acts\u2019 capture tiers (the pipeline\u2019s parse_status, verbatim: text-layer / ocr-layer / scanned / no-english-primary) with per-amendment field-gap counts. A tier describes the SOURCE DOCUMENT \u2014 how its text was captured \u2014 never the trustworthiness of derived data; the gap counts record what the pipeline refused to assert rather than guess. A null sha256 is "source pending verification", a recorded state.',
+    'The evidence tiers: every source the archive rests on (kind, fetch date, sha256, facts-backed count from provenance) plus the 33 archived amendment Acts\u2019 capture tiers (the pipeline\u2019s parse_status, verbatim: text-layer / ocr-layer / scanned / no-english-primary) with per-amendment field-gap counts. A tier describes the SOURCE DOCUMENT \u2014 how its text was captured \u2014 never the trustworthiness of derived data; the gap counts record what the pipeline refused to assert rather than guess. A null sha256 is "source pending verification", a recorded state. provenanceTotal counts field-level rows. A source of kind wikipedia, wikidata, prs or news is not a primary source.',
     {},
     () => apiGet('/sources'),
   );
@@ -204,12 +204,12 @@ export function registerTools(server: McpServer): void {
   );
 
   // ── Governments ───────────────────────────────────────────────
-  tool('samvidhan_governments_list', 'List PM tenures (governments) with amendment counts.', {}, () =>
+  tool('samvidhan_governments_list', 'List PM tenures (governments) with amendment counts. The government layer is from Wikidata. It is not a primary source and stays until the government pages are read.', {}, () =>
     apiGet('/governments'),
   );
   tool(
     'samvidhan_government_get',
-    'Get one government (PM, party, tenure) and the amendments it passed.',
+    'Get one government (PM, party, tenure) and the amendments it passed. The government layer is from Wikidata. It is not a primary source and stays until the government pages are read.',
     { id: z.number().int().describe('Government id') },
     (a) => apiGet(`/governments/${a.id}`),
   );
@@ -228,7 +228,7 @@ export function registerTools(server: McpServer): void {
   );
   tool(
     'samvidhan_person_get',
-    'Get a full MP profile: terms, portfolios, amendments moved, governments led, question/debate activity, a distributional scorecard (median/percentile — volume, not a verdict), and earlierNames: each name that Sansad printed for this member in an earlier roster capture, as [{ name, retrieved, sourceUrl }] (retrieved = the capture date; an empty array when there is none). Only a print that Sansad printed is listed. The record gives no reason for a change of name. An id whose row a loader merged into another person row returns the profile of the row that survived (the API answers 308 to it): person.id is then the survivor\'s id, not the id asked for.',
+    'Get a full MP profile: terms, portfolios, amendments moved, governments led, question/debate activity, a distributional scorecard (median/percentile — volume, not a verdict), and earlierNames: each name that Sansad printed for this member in an earlier roster capture, as [{ name, retrieved, sourceUrl }] (retrieved = the capture date; an empty array when there is none). Only a print that Sansad printed is listed. The record gives no reason for a change of name. An id whose row a loader merged into another person row returns the profile of the row that survived (the API answers 308 to it): person.id is then the survivor\'s id, not the id asked for. wikidataId is an outside link and the proof of a merge. It is not a fact. For a constitution amendment, the mover is public only where the enacted Act prints the full name.',
     { id: z.number().int().describe('Person id') },
     (a) => apiGet(`/people/${a.id}`),
   );
@@ -345,7 +345,7 @@ export function registerTools(server: McpServer): void {
   // ── News ──────────────────────────────────────────────────────
   tool(
     'samvidhan_news_list',
-    'List external news matched to Samvidhan entities — link-back only (headline, source, date, url, feed snippet, and the publisher cover image URL; never full text, and images are referenced from the publisher CDN, never hosted). Filter by entity (e.g. "person:123", "bill:45", "debate:12"), source outlet, date range, or a full-text query. Returns rows + total + source facets; each row carries imageUrl (string or null).',
+    'List external news matched to Samvidhan entities — link-back only (headline, source, date, url, feed snippet, and the publisher cover image URL; never full text, and images are referenced from the publisher CDN, never hosted). Filter by entity (e.g. "person:123", "bill:45", "debate:12"), source outlet, date range, or a full-text query. Returns rows + total + source facets; each row carries imageUrl (string or null). The layer is press coverage: meta.label is "press coverage". It is not Samvidhan\'s own record, and no fact of the record rests on a news item.',
     {
       q: z.string().optional().describe('Full-text query over headline + snippet'),
       entity: z.string().optional().describe('Scope to one entity, e.g. "person:123" or "bill:45"'),
