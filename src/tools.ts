@@ -223,7 +223,7 @@ export function registerTools(server: McpServer): void {
   );
   tool(
     'samvidhan_person_get',
-    'Get a full MP profile: terms, portfolios, amendments moved, governments led, question/debate activity, a distributional scorecard (median/percentile — volume, not a verdict), and earlierNames: each name that Sansad printed for this member in an earlier roster capture, as [{ name, retrieved, sourceUrl }] (retrieved = the capture date; an empty array when there is none). Only a print that Sansad printed is listed. The record gives no reason for a change of name.',
+    'Get a full MP profile: terms, portfolios, amendments moved, governments led, question/debate activity, a distributional scorecard (median/percentile — volume, not a verdict), and earlierNames: each name that Sansad printed for this member in an earlier roster capture, as [{ name, retrieved, sourceUrl }] (retrieved = the capture date; an empty array when there is none). Only a print that Sansad printed is listed. The record gives no reason for a change of name. An id whose row a loader merged into another person row returns the profile of the row that survived (the API answers 308 to it): person.id is then the survivor\'s id, not the id asked for.',
     { id: z.number().int().describe('Person id') },
     (a) => apiGet(`/people/${a.id}`),
   );
