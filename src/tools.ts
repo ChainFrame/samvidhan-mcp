@@ -64,13 +64,13 @@ export function registerTools(server: McpServer): void {
   // ── Bills ─────────────────────────────────────────────────────
   tool(
     'samvidhan_bills_list',
-    'List bills, newest first (paginated). Optional status filter. Returns rows + total + status facet counts.',
+    'List bills, newest first (paginated). Optional status filter. Returns rows + total + status facet counts. Each row has prsUrl: the bill\'s own PRS Bill Track page, or null when the bill is not a PRS record or its title is listed more than once by PRS.',
     { status: z.string().optional().describe('Filter by status, e.g. "Passed", "Pending"'), limit, offset },
     (a) => apiGet('/bills', a as Query),
   );
   tool(
     'samvidhan_bill_get',
-    'Get one bill: fields, dated stage timeline, mover, government, resulting amendment/act, recorded division.',
+    'Get one bill: fields, dated stage timeline, mover, government, resulting amendment/act, recorded division. bill.prsUrl is the bill\'s own PRS Bill Track page, or null when the bill is not a PRS record or its title is listed more than once by PRS.',
     { id: z.number().int().describe('Bill id') },
     (a) => apiGet(`/bills/${a.id}`),
   );
