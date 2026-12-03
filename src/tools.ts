@@ -64,13 +64,18 @@ export function registerTools(server: McpServer): void {
   // ── Bills ─────────────────────────────────────────────────────
   tool(
     'samvidhan_bills_list',
-    'List bills, newest first (paginated). Optional status filter. Returns rows + total + status facet counts. Each row has prsUrl: the bill\'s own PRS Bill Track page, or null when the bill is not a PRS record or its title is listed more than once by PRS.',
-    { status: z.string().optional().describe('Filter by status, e.g. "Passed", "Pending"'), limit, offset },
+    'List bills from the Sansad bill register (Lok Sabha and Rajya Sabha), newest first (paginated). All bill types by default. Optional status and type filters. Returns rows + total + status and type facet counts. Each row has the register key (house, billNumber, billYear), billType, and sourceUrl: the register query that returns the bill\'s record. Titles and statuses are as the register prints them. prsUrl is always null: PRS is a cross-check only, never the source of a field.',
+    {
+      status: z.string().optional().describe('Filter by the register status, verbatim, e.g. "Assented", "Pending", "Lapsed"'),
+      type: z.string().optional().describe('Filter by the register bill type, verbatim: "Government" or "Private Member"'),
+      limit,
+      offset,
+    },
     (a) => apiGet('/bills', a as Query),
   );
   tool(
     'samvidhan_bill_get',
-    'Get one bill: fields, dated stage timeline, mover, government, resulting amendment/act, recorded division. bill.prsUrl is the bill\'s own PRS Bill Track page, or null when the bill is not a PRS record or its title is listed more than once by PRS.',
+    'Get one bill: the Sansad register fields (house, billNumber, billYear, billType, billCategory, ministry, introducedBy, actNo, actYear, registerStatuses), sourceUrl, record ("sansad-register" or "amendment-record"), gaps (each field the register does not give, with the reason), dated stage timeline, mover, government, resulting amendment/act, recorded division. A null field is a gap, not a value. actNo and actYear are the register\'s values; resultingAct is set only when the India Code Act agrees on number, year and title. bill.prsUrl is always null. A bill id that the register does not list returns { listed: false, id } and no other field.',
     { id: z.number().int().describe('Bill id') },
     (a) => apiGet(`/bills/${a.id}`),
   );
@@ -287,7 +292,7 @@ export function registerTools(server: McpServer): void {
   );
   tool(
     'samvidhan_scrutiny_get',
-    'Legislative-scrutiny metrics: committee-referral rate, passage speed, recorded-vote coverage (with honest gaps).',
+    'Legislative-scrutiny metrics over the bills of the Sansad bill register, all types: passage speed, the stage counts (stagedBills, committeeReferred), and recorded-vote coverage, with honest gaps. No committee share is computed: the register does not record every referral, so committeeShare is always null and committeeShareGap gives the rule id (bill-committee-share-v1) and the gap text.',
     {},
     () => apiGet('/scrutiny'),
   );
@@ -299,7 +304,7 @@ export function registerTools(server: McpServer): void {
   );
   tool(
     'samvidhan_insights_get',
-    'Insights bundle: headline figures, ministry scrutiny, and session-over-session activity.',
+    'Insights bundle: headline figures, ministry scrutiny, and session-over-session activity. No committee share is computed for bills: summary.committeePct is always null, and summary.committeeShareGap gives the rule id (bill-committee-share-v1) and the gap text.',
     {},
     () => apiGet('/insights'),
   );
