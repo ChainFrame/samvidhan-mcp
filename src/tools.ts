@@ -64,7 +64,7 @@ export function registerTools(server: McpServer): void {
   // ── Bills ─────────────────────────────────────────────────────
   tool(
     'samvidhan_bills_list',
-    'List bills from the Sansad bill register (Lok Sabha and Rajya Sabha), newest first (paginated). All bill types by default. Optional status and type filters. Returns rows + total + status and type facet counts. Each row has the register key (house, billNumber, billYear), billType, and sourceUrl: the register query that returns the bill\'s record. Titles and statuses are as the register prints them. The list also holds the bills whose values come from the amendment record of an enacted Act, which the register does not hold: they have no house and no billYear, and sourceUrl is null. total counts both kinds of row. prsUrl is always null: PRS is a cross-check only, never the source of a field.',
+    'List bills from the Sansad bill register (Lok Sabha and Rajya Sabha), newest first (paginated). All bill types by default. Optional status and type filters. Returns rows + total + status and type facet counts. Each row has the register key (house, billNumber, billYear), billType, and sourceUrl: the register query that returns the bill\'s record. Titles and statuses are as the register prints them. The list also holds the bills whose values come from the amendment record of an enacted Act, which the register does not hold: they have no house and no billYear, and sourceUrl is null. Each row has record, the source of its values: "sansad-register" or "amendment-record" (as samvidhan_bill_get names it). total counts both kinds of row. prsUrl is always null: PRS is a cross-check only, never the source of a field.',
     {
       status: z.string().optional().describe('Filter by the register status, verbatim, e.g. "Assented", "Pending", "Lapsed"'),
       type: z.string().optional().describe('Filter by the register bill type, verbatim: "Government" or "Private Member"'),
@@ -337,7 +337,7 @@ export function registerTools(server: McpServer): void {
   // ── Search ────────────────────────────────────────────────────
   tool(
     'samvidhan_search',
-    'Search the whole archive: articles, amendments, people, governments, bills, and full-text over questions, debates, committee reports, and press.',
+    'Search the whole archive: articles, amendments, people, governments, bills, and full-text over questions, debates, committee reports, and press. Each bill row has record, the source of its values: "sansad-register" (the Sansad bill register) or "amendment-record" (derived from the amendment record of an enacted Act, not the register).',
     { q: z.string().min(2).describe('Search query (min 2 characters)') },
     (a) => apiGet('/search', { q: String(a.q) }),
   );
