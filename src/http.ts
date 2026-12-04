@@ -6,6 +6,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { registerTools } from './tools.js';
+import { VERSION } from './version.js';
 import { API_BASE } from './client.js';
 
 const PORT = Number(process.env.PORT ?? 8787);
@@ -39,7 +40,7 @@ const httpServer = createServer(async (req: IncomingMessage, res: ServerResponse
     return;
   }
   // Stateless: a new server + transport per request. No session persistence, so this scales flat.
-  const server = new McpServer({ name: 'samvidhan', version: '0.3.0' });
+  const server = new McpServer({ name: 'samvidhan', version: VERSION });
   registerTools(server);
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
   res.on('close', () => {

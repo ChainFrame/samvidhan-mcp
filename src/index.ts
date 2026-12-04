@@ -5,8 +5,9 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { registerTools } from './tools.js';
 import { API_BASE } from './client.js';
+import { VERSION } from './version.js';
 
-const server = new McpServer({ name: 'samvidhan', version: '0.3.0' });
+const server = new McpServer({ name: 'samvidhan', version: VERSION });
 registerTools(server);
 
 const transport = new StdioServerTransport();
