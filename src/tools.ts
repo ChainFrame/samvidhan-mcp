@@ -64,7 +64,7 @@ export function registerTools(server: McpServer): void {
   // ── Bills ─────────────────────────────────────────────────────
   tool(
     'samvidhan_bills_list',
-    'List bills from the Sansad bill register (Lok Sabha and Rajya Sabha), newest first (paginated). All bill types by default. Optional status and type filters. Returns rows + total + status and type facet counts. Each row has the register key (house, billNumber, billYear), billType, and sourceUrl: the register query that returns the bill\'s record. Titles and statuses are as the register prints them. prsUrl is always null: PRS is a cross-check only, never the source of a field.',
+    'List bills from the Sansad bill register (Lok Sabha and Rajya Sabha), newest first (paginated). All bill types by default. Optional status and type filters. Returns rows + total + status and type facet counts. Each row has the register key (house, billNumber, billYear), billType, and sourceUrl: the register query that returns the bill\'s record. Titles and statuses are as the register prints them. The list also holds the bills whose values come from the amendment record of an enacted Act, which the register does not hold: they have no house and no billYear, and sourceUrl is null. total counts both kinds of row. prsUrl is always null: PRS is a cross-check only, never the source of a field.',
     {
       status: z.string().optional().describe('Filter by the register status, verbatim, e.g. "Assented", "Pending", "Lapsed"'),
       type: z.string().optional().describe('Filter by the register bill type, verbatim: "Government" or "Private Member"'),
@@ -292,7 +292,7 @@ export function registerTools(server: McpServer): void {
   );
   tool(
     'samvidhan_scrutiny_get',
-    'Legislative-scrutiny metrics over the bills of the Sansad bill register, all types: passage speed, the stage counts (stagedBills, committeeReferred), and recorded-vote coverage, with honest gaps. No committee share is computed: the register does not record every referral, so committeeShare is always null and committeeShareGap gives the rule id (bill-committee-share-v1) and the gap text.',
+    'Legislative-scrutiny metrics over the bills of the Sansad bill register, all types (register rows only: a bill kept from the amendment record is not counted): passage speed, the stage counts (stagedBills, committeeReferred), and recorded-vote coverage, with honest gaps. No committee share is computed: the register does not record every referral, so committeeShare is always null and committeeShareGap gives the rule id (bill-committee-share-v1) and the gap text.',
     {},
     () => apiGet('/scrutiny'),
   );
